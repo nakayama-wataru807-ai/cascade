@@ -337,6 +337,12 @@ a.nav-item { text-decoration: none; }
   margin-top: 5px;
 }
 
+/* 建築士の累計勉強時間（2026-12-15 本人の依頼で大きく表示） */
+.study-total { margin: 2px 0 18px; padding: 14px 0 16px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
+.study-total-label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-mute); letter-spacing: 0.08em; }
+.study-total-value { display: inline-block; font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.15; margin-top: 4px; box-shadow: inset 0 -7px 0 rgba(240,83,28,0.28); }
+.study-total-value b { font-family: var(--font-latin); font-size: 56px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 0 3px; }
+
 /* ── 入力行 ── */
 .weight-input-row {
   display: flex;
@@ -655,6 +661,7 @@ a.nav-item { text-decoration: none; }
 
       <div class="card reveal" id="study-card"><!-- 2026-12-08 再表示（建築士の勉強を再開）: 本日の学習メニュー＋勉強時間グラフ -->
         <div class="label" style="margin-bottom:14px">建築士勉強 — 全記録</div>
+        <div id="study-total"></div>
         <div id="study-menu"></div>
         <div class="weight-input-row">
           <input type="number" id="study-input" class="weight-input" placeholder="今日の勉強時間" step="5" min="0" inputmode="numeric" enterkeyhint="done" autocomplete="off">
@@ -1298,8 +1305,14 @@ function renderStudyChart() {
   let line = todayRec
     ? `今日の勉強<b>${todayRec.minutes} 分</b>`
     : '今日はまだ勉強時間を記録していません';
-  if (all.length > 0) line += `<div class="chart-total">累計 ${fmtTotalMin(totalMin)}</div>`;
   todayLine.innerHTML = line;
+  const totalEl = document.getElementById('study-total');
+  if (totalEl) {
+    const h = Math.floor(totalMin / 60), mm = totalMin % 60;
+    totalEl.innerHTML = all.length === 0 ? '' :
+      `<div class="study-total"><span class="study-total-label">累計勉強時間</span>`
+      + `<span class="study-total-value">${h > 0 ? `<b>${h}</b>時間` : ''}<b>${mm}</b>分</span></div>`;
+  }
   if (log.length === 0) {
     container.innerHTML = emptyChartMsg('上の欄に今日の勉強時間を入力してください。');
     return;
